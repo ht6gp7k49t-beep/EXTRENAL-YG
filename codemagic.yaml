@@ -1,0 +1,14 @@
+workflows:
+  external-yg-build:
+    name: Build EXTRENAL-YG Unsigned IPA
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Run Build Script
+        script: |
+          chmod +x build_unsigned.sh
+          ./build_unsigned.sh
+          zip -r EXTRENAL-YG-unsigned.zip *.ipa build/*.ipa output/*.ipa 2>/dev/null || find . -name "*.ipa" -exec zip -r EXTRENAL-YG-unsigned.zip {} +
+    artifacts:
+      - EXTRENAL-YG-unsigned.zip
