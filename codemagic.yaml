@@ -9,20 +9,30 @@ workflows:
         script: |
           set -e
           brew install xcodegen
+          
+          # ค้นหาไฟล์ .h ทั้งหมดในโฟลเดอร์ ThreeOneOSFive เพื่อสร้าง Bridging Header อัตโนมัติ
+          find ThreeOneOSFive -name "*.h" | sed 's|^ThreeOneOSFive/|#import "|;s|$|"|' > ThreeOneOSFive/Bridging-Header.h
+          
           cat << 'EOF' > project.yml
           name: ThreeOneOSFive
           options:
-            bundleIdPrefix: com.hyperregedit
+            bundleIdPrefix: com.apple.mobile
           targets:
             ThreeOneOSFive:
               type: application
               platform: iOS
-              deploymentTarget: "15.0"
+              deploymentTarget: "16.0"
               sources:
                 - path: ThreeOneOSFive
+                  excludes:
+                    - "Patches/**"
+                - path: ThreeOneOSFive/Patches
+                  type: folder
               settings:
                 base:
-                  PRODUCT_BUNDLE_IDENTIFIER: com.hyperregedit.ThreeOneOSFive
+                  PRODUCT_BUNDLE_IDENTIFIER: com.apple.mobile.MobileHouseArrest
+                  INFOPLIST_FILE: ThreeOneOSFive/Info.plist
+                  SWIFT_OBJC_BRIDGING_HEADER: ThreeOneOSFive/Bridging-Header.h
                   CODE_SIGN_STYLE: Manual
                   DEVELOPMENT_TEAM: ""
           EOF
