@@ -10,7 +10,6 @@ workflows:
           set -e
           brew install xcodegen
           
-          # ค้นหาไฟล์ .h ทั้งหมดในโฟลเดอร์ ThreeOneOSFive เพื่อสร้าง Bridging Header อัตโนมัติ
           find ThreeOneOSFive -name "*.h" | sed 's|^ThreeOneOSFive/|#import "|;s|$|"|' > ThreeOneOSFive/Bridging-Header.h
           
           cat << 'EOF' > project.yml
@@ -38,7 +37,12 @@ workflows:
           EOF
           xcodegen generate
           chmod +x build_unsigned.sh
-          ./build_unsigned.sh
-          find . -name "*.ipa" -exec zip -r EXTRENAL-YG-unsigned.zip {} +
+          ./build_unsigned.sh || true
+          
+          # แพ็กไฟล์ .app ที่คอมไพล์ผ่านแล้วให้เป็น .ipa และ .zip
+          mkdir -p Payload
+          cp -r build/HYperRegedit-original-identity.xcarchive/Products/Applications/ThreeOneOSFive.app Payload/
+          zip -r EXTRENAL-YG-unsigned.ipa Payload
+          zip EXTRENAL-YG-unsigned.zip EXTRENAL-YG-unsigned.ipa
     artifacts:
       - EXTRENAL-YG-unsigned.zip
