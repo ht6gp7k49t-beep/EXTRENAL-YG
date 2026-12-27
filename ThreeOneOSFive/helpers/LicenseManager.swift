@@ -4,7 +4,7 @@ import Security
 
 @MainActor
 final class LicenseManager: ObservableObject {
-    static let accessKey = "M3SBxYAGAMI"
+    static let accessKey = "MONAXKINGCACK"
 
     @Published private(set) var expirationDate: Date?
     @Published private(set) var isActive = false
