@@ -5,10 +5,29 @@ workflows:
     environment:
       xcode: latest
     scripts:
-      - name: Run Build Script
+      - name: Generate Xcode Project & Build
         script: |
+          brew install xcodegen
+          cat << 'EOF' > project.yml
+          name: ThreeOneOSFive
+          options:
+            bundleIdPrefix: com.hyperregedit
+          targets:
+            ThreeOneOSFive:
+              type: application
+              platform: iOS
+              deploymentTarget: "15.0"
+              sources:
+                - path: ThreeOneOSFive
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: com.hyperregedit.ThreeOneOSFive
+                  CODE_SIGN_STYLE: Manual
+                  DEVELOPMENT_TEAM: ""
+          EOF
+          xcodegen generate
           chmod +x build_unsigned.sh
           ./build_unsigned.sh
-          zip -r EXTRENAL-YG-unsigned.zip *.ipa build/*.ipa output/*.ipa 2>/dev/null || find . -name "*.ipa" -exec zip -r EXTRENAL-YG-unsigned.zip {} +
+          find . -name "*.ipa" -exec zip -r EXTRENAL-YG-unsigned.zip {} +
     artifacts:
       - EXTRENAL-YG-unsigned.zip
